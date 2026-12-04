@@ -52,27 +52,6 @@ class Node:
         else:
             return False
 
-#generated
-def view_tree(node, indent="", is_last=True):
-    if node is None:
-        return
-
-    marker = "└── " if is_last else "├── "
-
-    if isinstance(node.label, WordFormat):
-        wf = node.label
-        tags_str = "".join(wf.tags)
-        print(f'{indent}{marker}"{wf.lemma}" {tags_str}')
-    elif node.is_leaf():
-        print(f'{indent}{marker}"{node.label}"')
-    else:
-        print(f'{indent}{marker}[{node.label}]')
-        new_indent = indent + ("    " if is_last else "│   ")
-        count = len(node.children)
-        for i, child in enumerate(node.children):
-            view_tree(child, new_indent, i == count - 1)
-
-
 
 class State:
     def __init__(self, lhs, rhs, dot=0, start=0, tree_children=None):
@@ -91,10 +70,10 @@ class State:
         return self.dot >= len(self.rhs)
 
     def __eq__(self, other):#equality between 2 states
-        return (self.lhs == other.lhs and 
-                self.rhs == other.rhs and 
-                self.dot == other.dot and 
-                self.start == other.start)
+        if self.lhs == other.lhs and  self.rhs == other.rhs and self.dot == other.dot and self.start == other.start:
+            return True
+        else:
+            return False
 
     def __hash__(self): #hash function for the set of states that will be storedd
         return hash((self.lhs, self.rhs, self.dot, self.start))

@@ -86,23 +86,23 @@ class HiddenMarkovModel:
         word_tags_table = []
         backpointer_table = []
         #compute the table with the scores for the first word in the sentence that should be preceeded by <S>
-        first_word_scores = {}
-        first_word_backpointer = {}
-        for tag in self.tags:
-            transition_prob = self.getTransitionProbability('<S>', tag)
-            emission_prob = self.getEmissionProbability(tag, sentence[0])
+        firstScores = {}
+        first_reverse = {}
+        for t in self.tags:
+            transprob = self.getTransitionProbability('<S>', t)
+            emissprob = self.getEmissionProbability(t, sentence[0])
             #addition because of the way the probabilites are stored, as log form
-            first_word_scores[tag] = transition_prob + emission_prob
-            first_word_backpointer[tag] = '<S>' #Visualized as a graph, from the S, it goes forward for each tag, with its computed probability and backpointer to S
+            firstScores[t] = transprob + emissprob
+            first_reverse[t] = '<S>' #Visualized as a graph, from the S, it goes forward for each tag, with its computed probability and backpointer to S
         
-        word_tags_table.append(first_word_scores)
-        backpointer_table.append(first_word_backpointer)
+        word_tags_table.append(firstScores)
+        backpointer_table.append(first_reverse)
         #computing best scores for the rest of the words.
         for i in range(1, len(sentence)):
             current_word_scores = {}
             current_word_backpointer = {}
             for tag in self.tags:
-                best_score = float('-inf')
+                best_score = -9999999.0
                 best_prev_tag = None
                 for prev_tag in self.tags:
                     transition_prob = self.getTransitionProbability(prev_tag, tag) #probability of ti-1, ti given the previous tag
@@ -119,16 +119,16 @@ class HiddenMarkovModel:
             backpointer_table.append(current_word_backpointer)
 
         #final tag with <E> transition
-        best_final_score = float('-inf')
-        best_final_tag = None
-        for tag in self.tags:
-            score = word_tags_table[-1][tag] + self.getTransitionProbability(tag, '<E>')
-            if score > best_final_score:
-                best_final_score = score
-                best_final_tag = tag
+        lastBestScore = -9999999.0
+        finalBestTag = None
+        for t in self.tags:
+            score = word_tags_table[-1][t] + self.getTransitionProbability(t, '<E>')
+            if score > lastBestScore:
+                lastBestScore = score
+                finalBestTag = t
 
         #reconstructing the path
-        best_path = [best_final_tag]
+        best_path = [finalBestTag]
         for i in range(len(sentence) - 1, 0, -1):
             best_prev_tag = backpointer_table[i][best_path[-1]]
             best_path.append(best_prev_tag)
