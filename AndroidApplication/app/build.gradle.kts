@@ -36,6 +36,7 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+    buildToolsVersion = "36.0.0"
 }
 chaquopy {
     defaultConfig {
