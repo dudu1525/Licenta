@@ -65,7 +65,7 @@ def perform_fst_traversal(fst:FST, input_string:str) -> list[list[str]]:
                 traverse(transition.end_state, string_position + 1, new_output)
 
     traverse(fst.start_state_id, 0, [])
-    #append output as last 
+    #append output as last
     for o in outputs:
         if o[-1]=='<PL>':
             o.append('<n>')
@@ -146,7 +146,7 @@ def createFST  () -> FST:
         states[context] = fst.add_new_state()
     fst.set_start_state(states[""])
 
-    #contexts 
+    #contexts
     for context in contextRules:
         fst.add_final_state(states[context])
     #aho corasick algorithm >map normal characters
@@ -189,9 +189,9 @@ def createFST  () -> FST:
                     fst.add_final_state(final_state)
                 else:#else construct intermediary nodes, starting with the tag, until a final one
                     current_state = states[context]
-                    intermediary = fst.add_new_state()
-                    fst.add_transition(current_state, intermediary, tag, bestOut[0])
-                    current_state = intermediary
+                    aux = fst.add_new_state()
+                    fst.add_transition(current_state, aux, tag, bestOut[0])
+                    current_state = aux
                     for i in range(1, len(bestOut)):
                         next_State = fst.add_new_state()
                         fst.add_transition(current_state, next_State, EPSILON, bestOut[i])
@@ -200,27 +200,3 @@ def createFST  () -> FST:
 
     return fst
 
-#TESING
-#fst = createFST()
-#analyzer = invert(fst)
-#for state, transitions in fst.transitions.items():
-#   for t in transitions:
-#      print(
-#         f"{t.start_state} -- {t.input}/{t.output} --> {t.end_state}"
-#    )
-def test(fst, input_tokens):
-    results = perform_fst_traversal(fst, input_tokens)
-    print(f"{''.join(input_tokens):15} -> ", end="")
-    if not results:
-        print("NO OUTPUT")
-        return
-    for result in results:
-        print("".join(result))
-
-
-#test(analyzer, ["s", "l", "e", "e", "p", "s"])
-#test(analyzer, ["b", "o", "x", "e", "s"])
-#test(analyzer, ["s", "c", "h", "o", "o", "l", "s"])
-#test(analyzer, ["g", "r", "a", "p", "h", "s"]) 
-#test(analyzer, ['b', 'o', 'x'])
-#test(analyzer, ['c', 'h', 'u', 'r', 'c', 'h'])

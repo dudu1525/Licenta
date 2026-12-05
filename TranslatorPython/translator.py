@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from morphAnalyzer import analyze
-from sentenceParser import parseSentenceFromWordFormat, view_tree, structuralTransfer, StructuralTransferAndFlatten
+from sentenceParser import parseSentenceFromWordFormat, structuralTransfer, StructuralTransferAndFlatten
 from data import WordFormat
 from morphGenerator import GenerateFinalSentence
 from shallow_parser import shallow_transfer

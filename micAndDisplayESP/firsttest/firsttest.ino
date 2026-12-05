@@ -52,18 +52,18 @@ void initMicrophone() {///////////////////////////////////////////////
 void webSocketEvent(WStype_t type, uint8_t * payload, size_t length) {
     switch(type) {
         case WStype_DISCONNECTED:
-           // Serial.println("Disconnected from Phone!");
+           // Serial.println("phone disconnected");
             break;
         case WStype_CONNECTED://connected to phone
-           // Serial.println("Connected to Phone!");
+           // Serial.println("phone connected");
             display.clearDisplay();
             display.setCursor(0,12); 
-            display.print("Connected!");
+            display.print("Connected to Phone");
             display.display();
             break;
         case WStype_TEXT://received text
            { String aiText = (char*)payload;
-            Serial.println(aiText);
+           // Serial.println(aiText);
             
             display.clearDisplay();
             display.setCursor(0,12);
@@ -77,7 +77,7 @@ void initDisplay()
 {
     Wire.begin(8, 9); //SDA = 8, SCL = 9,  
     if(!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) { 
-        Serial.println(F("OLED allocation failed"));
+        //Serial.println(F("OLED fail"));
         for(;;);
     }
     display.clearDisplay();
@@ -85,7 +85,7 @@ void initDisplay()
     display.setTextColor(SSD1306_WHITE);
     display.setTextWrap(true); 
     display.setCursor(0,12);
-    display.print("Connecting Wi-Fi...");
+    display.print("Connecting to WIFI...");
     display.display();
 }
 void setup() {
@@ -111,13 +111,13 @@ void setup() {
     
     display.clearDisplay();
     display.setCursor(0,12);
-    display.print("Wi-Fi Connected!\nLooking for App...");
+    display.print("WiFi Connected, looking for app");
     display.display();
 
     
     //connect the webSocket to the App
     IPAddress gateway = WiFi.gatewayIP();
-    // Serial.print("Phone's IP Address is: ");
+  
     //  Serial.println(gateway);
        delay(1000); 
     webSocket.begin(gateway.toString(), 9090, "/");
@@ -133,7 +133,7 @@ void loop() {
         display.clearDisplay();
         display.display();
         lastTextTime = 0; 
-         Serial.println("Screen cleared after 3 seconds of silence."); //debug
+        // Serial.println("No text for 3 seconds, automatic clear."); //debug
     }
 
        // RECORD AUDIO AND SEND TO PHONE////////////////////////////////////////////////////////

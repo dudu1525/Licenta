@@ -169,18 +169,6 @@ class EarleyParser: #grammar is the set of rules (up above)
 
 
 
-# finallist = [
-#     WordFormat(lemma="the", tags=["<art>"]),
-#     WordFormat(lemma="cat", tags=["<n>", "<sg>"]),
-#     WordFormat(lemma="walk", tags=["<vb>", "<3sg>"])
-# ]
-
-#parser = EarleyParser(grammar=tree_transforms, start_symbol="S")
-#tree = parser.parse(finallist)
-
-#view_tree(tree)
-
-
 def parseSentenceFromWordFormat(inp):
     parser = EarleyParser(grammar=tree_transforms, start_symbol="S")
     tree = parser.parse(inp)
@@ -236,8 +224,7 @@ def get_dative_clitic(pronoun_wf: WordFormat) -> WordFormat:
         ("<p3>", "<sg>"): "îi",
         ("<p1>", "<pl>"): "ne",
         ("<p2>", "<pl>"): "vă",
-        ("<p3>", "<pl>"): "le"
-    }
+        ("<p3>", "<pl>"): "le"}
 
     lemma = clitics.get((person, number), "îmi")
 
@@ -357,11 +344,7 @@ def structuralTransfer(node:Node)->Node: #input tree, returns romanian tree,
                 sa_wf = WordFormat(lemma="să", tags=[ "<cnj>"])
 
                 inf_branch.children[1].children[0].children[0].label = ro_translated_second_verb #attaching back the transalted verb from children
-                return Node("VP", [
-                    Node("<vb>", [Node(ro_main_wf)]),
-                    Node("<cnj>", [Node(sa_wf)]),
-                    inner_vp
-                ])
+                return Node("VP", [Node("<vb>", [Node(ro_main_wf)]),Node("<cnj>", [Node(sa_wf)]),inner_vp])
 
 
     #rule 4 -> handle clitic verb that needs to go before the verb itself
@@ -392,11 +375,11 @@ def structuralTransfer(node:Node)->Node: #input tree, returns romanian tree,
 
                 rest = vp_node.children[1:] #there can be more children, thus take all, 0 being the like or need word, for more complex sentences
 
-                new_vp = Node("VP", [clitic_branch, verb_branch] + rest)
+                extendedVP= Node("VP", [clitic_branch, verb_branch] + rest)
 
                 if subj_np.children[0].label == "<prn>":#get rid of subject is the subject is a pronoun
-                    return Node("S", [new_vp])
-                return Node("S", [subj_np, new_vp])
+                    return Node("S", [extendedVP])
+                return Node("S", [subj_np, extendedVP])
 
             #rule 5 drop the subject of the proposition (pronoun)
         #usually when theres a normal pronoun at the start of the sentence, it is dropped
@@ -436,5 +419,6 @@ def StructuralTransferAndFlatten(node:Node) ->List[WordFormat]:
     for child in node.children:
         finalList.extend(StructuralTransferAndFlatten(child))
     return finalList
+
 
 

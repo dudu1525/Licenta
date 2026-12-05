@@ -84,7 +84,7 @@ class HiddenMarkovModel:
             sentence.append(".")
 
         word_tags_table = []
-        backpointer_table = []
+        backtrackRoute = []
         #compute the table with the scores for the first word in the sentence that should be preceeded by <S>
         firstScores = {}
         first_reverse = {}
@@ -96,7 +96,7 @@ class HiddenMarkovModel:
             first_reverse[t] = '<S>' #Visualized as a graph, from the S, it goes forward for each tag, with its computed probability and backpointer to S
         
         word_tags_table.append(firstScores)
-        backpointer_table.append(first_reverse)
+        backtrackRoute.append(first_reverse)
         #computing best scores for the rest of the words.
         for i in range(1, len(sentence)):
             current_word_scores = {}
@@ -116,7 +116,7 @@ class HiddenMarkovModel:
                 current_word_backpointer[tag] = best_prev_tag
             #store for each new word, the scores and backpointers for each tag
             word_tags_table.append(current_word_scores)
-            backpointer_table.append(current_word_backpointer)
+            backtrackRoute.append(current_word_backpointer)
 
         #final tag with <E> transition
         lastBestScore = -9999999.0
@@ -130,7 +130,7 @@ class HiddenMarkovModel:
         #reconstructing the path
         best_path = [finalBestTag]
         for i in range(len(sentence) - 1, 0, -1):
-            best_prev_tag = backpointer_table[i][best_path[-1]]
+            best_prev_tag = backtrackRoute[i][best_path[-1]]
             best_path.append(best_prev_tag)
 
         best_path.reverse()
