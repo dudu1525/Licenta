@@ -1,6 +1,85 @@
 \chapter{Analysis and Theoretical Foundation}
 \label{ch:analysis}
 \pagestyle{fancy}
+This chapter contains the block diagrams of the subsystems that form the overall system. It will also cover the theory behind the components of the system and theoretical descriptions of the algorithms executed.
+\section{General Overview}
+
+\subsection{System-wide Block Diagram}
+The block diagram in the Figure~\ref{fig:overall-diagram} is an overview of the entire system. \\
+The diagram can be divided into two big subsystems, which are also divided into smaller subsystems. The first subsystem is the actual wearable prototype that contains all the hardware components and the optical model behind the prototype. The second subsystem is the phone of the wearer, which has an application to which the user connects and contains an offline AI model that executes speech-to-text received and then feeds it as input to the translator. 
+
+
+\begin{figure}[ht]
+    \centering
+  \includegraphics[width=1.1\textwidth]{figs/OverallDiagram.drawio.png}    \caption{Block diagram of the entire screen}
+    \label{fig:overall-diagram}
+\end{figure}
+
+\subsection{Information Flow}
+Information throughout the systems flows in two directions. First of all, sound is captured from outside the system and reaches the phone application. Then, secondly, the application processes the audio and sends back the translated text, which the user sees through the glasses.\\
+A detailed flow is described below:
+\begin{enumerate}
+    \item The entry point for information is via the microphone connected to the micro-controller of the system, which receives the audio as continuous bytes.
+    \item Then, a continuous connection via a web-socket is established between the micro-controller and the wearer's phone
+    \item The phone receives the bytes of sound and they are sent through an AI Model that converts the bytes of sound to characters
+    \item The characters are fed, then, into the Translator Component that will try to translate the characters as a standalone sentence
+    \item Once the translator finishes its processing, it sends back the translated text to the micro-controller, through the opened web-socket.
+    \item The micro-controller receives the translated sentences and writes them to an OLED, whose light passes through the optical model implemented.
+    \item Finally, the wearer can see the translated text through the semi-reflective medium that sits as the final component of the optical system.
+\end{enumerate}
+
+
+\subsection{Use cases}
+
+%ITS OVERALL, HOW THOSE WORK!!!!
+\section{Optical model}
+\label{sec:optics}
+
+\subsection{Overall optical architecture and its components}%talk about fre space and combiner, not wavelength implementation, etc
+%diagram of how the light travels, OLED is init, eye is last
+\subsection{Reflection and Refraction}
+\subsection{Image formation and Lenses}
+%real and virtual images, how lenses affect them
+\subsection{Image parameters (focal dist, magnif)}
+%what is focal distance, magnification
+\subsection{View Distance and Angular magnification}
+\subsection{Combiner properties}
+%what it does, how it affects BRIGHTNESS, etc
+\subsection{Eye optics}
+%why the lens was even needed, how close to the image modifies magnif, and other about the eye
+\subsection{Summary of optical parameters}
+
+\section {Hardware and communication(+vosk.. websockets, etc)}
+
+
+\section {Translation Model}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%TEMPLATE
 
 {\color{blue}Together with the next two chapters takes about 70\% of the whole paper.\\}
 
