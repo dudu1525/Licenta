@@ -90,6 +90,33 @@ Criteria used in the optical/hardware table:
     \item \textbf{Translation Capability:} Capability of the device to translate and display the output in the target language
 \end{itemize}
 
+
+\begin{table}[htbp]
+    \centering
+    \setlength{\tabcolsep}{3pt} 
+    \renewcommand{\arraystretch}{1.25}
+    \caption{Comparison of AR and Assisted Reality glasses from an optical and hardware perspective.}
+    \label{tab:optical_comparison}
+    \scriptsize
+    \begin{tabular}{|p{0.11\textwidth}|p{0.11\textwidth}|p{0.15\textwidth}|p{0.10\textwidth}|p{0.11\textwidth}|p{0.09\textwidth}|p{0.09\textwidth}|p{0.16\textwidth}|}
+        \hline
+        \textbf{Device} & \textbf{Category} & \textbf{Optical architecture} & \textbf{Resolution} & \textbf{Battery} & \textbf{Brightness} & \textbf{Standalone} & \textbf{Translation Support} \\
+        \hline
+        INMO GO3 & Assisted Reality  & Binocular waveguides & 640$\times$480 per eye & 3 hours & 1,500 nits & Hybrid (phone) & 127 online / 9 offline langs \\
+        \hline
+        My Device & Assisted Reality & Free-space architecture & 128x64 monocular & 4 hours & \textit ~150 nits & Hybrid (phone) & Yes, romanian \\
+        \hline
+        Vuzix Z100 & Assisted Reality  & Binocular waveguides & 640 × 480 pixels & Up to 48 hours & 4,100 nits & Hybrid (phone) & Cloud Translation \\
+        \hline
+        RayNeo X3 Pro & Augmented Reality  & Binocular waveguides & 640$\times$480 per eye & $\sim$1.5--2 h & 6,000 nits peak & Yes & 14-lang live subtitles (no romanian live) \\
+        \hline
+        XREAL Aura & Augmented Reality  & Micro-OLED free-architecture optics  & 1920$\times$1200 per eye & 4,455 mAh (puck) & 1,050 nits & No & Cloud translation \\
+        \hline
+    \end{tabular}
+\end{table}
+
+
+
 \subsection{Comparison from a software and translation perspective}
 Criteria used in the software/translation table:
 \begin{itemize}
@@ -98,8 +125,36 @@ Criteria used in the software/translation table:
     \item \textbf{Execution:} Indicates if the system is able to operate offline or not.
     \item \textbf{Vocabulary coverage:} Indicates if the system is limited to a restricted vocabulary.
       \item \textbf{System resource footprint:} Indicates how much space the translation system takes, if possible offline.
-      
 \end{itemize}
-\subsection{Summary of comparison}
+
+
+
+\begin{table}[htbp]
+    \centering
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.25}
+    \caption{Comparison of translation systems from a software and architectural perspective.}
+    \label{tab:translation_comparison}
+    \footnotesize
+    \begin{tabular}{|p{0.14\textwidth}|p{0.12\textwidth}|p{0.19\textwidth}|p{0.15\textwidth}|p{0.16\textwidth}|p{0.17\textwidth}|}
+        \hline
+        \textbf{System} & \textbf{Category} & \textbf{Language Coverage} & \textbf{Execution} & \textbf{Vocabulary Coverage} & \textbf{Resource Footprint} \\
+        \hline
+        My Device & RBMT + SMT & English $\rightarrow$ Romanian (1 pair) & 100\% Offline& Restricted to custom lexicon & 30 MB (Translation engine)` \\
+        \hline
+        Apertium & RBMT  & $\sim$51 languages ($\sim$108 stable pairs) & 100\% Offline  & Restricted  &  $\sim$5--30 MB per language pair \\
+        \hline
+        OPUS-MT & NMT & 1,000+ pretrained models (400+ langs) & 100\% Offline  & Not restricted & $\sim$300 MB per model \\
+        \hline
+        Google Translate & NMT + LLM & 249 languages (online); $\sim$60 offline packs & Cloud (limited offline) & Not restricted & Cloud $\sim$35--50 MB per offline pack \\
+        \hline
+    \end{tabular}
+\end{table}
+\subsection{Conclusions}
+Given the conducted comparisons, it is clear that current solutions of wearable displays on the market range from complex three-dimension AR devices to simpler assisted-reality glasses. Translation systems range from neural, cloud-based solutions to more simpler  rule-based and statistical services that work offline. Out of the presented systems, none have a similar optical model combined with a fully-transparent pipeline of a rule-based and statistical translation system, that runs offline. The prototype presented tries to cover this set of features.\\
+\textbf{Optical model.}
+The prototype has a free-space monocular optical architecture. Waveguide optics are hard to obtain and are found in expensive devices that have custom manufacturers. The components of a free-space optical architecture can be relatively easy to obtain and the optical geometry can be adjusted with some knowledge of optics. Given the information from the display is relative to the viewing position of the wearer, the device is classified as an assisted-reality pair of glasses.\\
+\textbf{Translation approach.}
+The translation engine that runs on the phone is a combination of a rule-based and statistical machine translator. The choice of this design was so the translator can run easily offline and is efficient in both needed computational effort and required space. The downside of such a design is that it is outperformed by neural systems, in both language coverage and translation quality.\\ One more reason behind the chosen design is so the prototype exposes the entire process of translation, from morphological analysis to morphological generation, using crucial computer science concepts, such as finite-state transducers, Bayes' theorem, parse trees, etc. \cite{jurafskyspeech}
 
 
