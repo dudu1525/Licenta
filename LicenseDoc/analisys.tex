@@ -27,26 +27,97 @@ A detailed flow is described below:
     \item The micro-controller receives the translated sentences and writes them to an OLED, whose light passes through the optical model implemented.
     \item Finally, the wearer can see the translated text through the semi-reflective medium that sits as the final component of the optical system.
 \end{enumerate}
-
-
 \subsection{Use cases}
 
 %ITS OVERALL, HOW THOSE WORK!!!!
 \section{Optical model}
 \label{sec:optics}
+\subsection{Overall optical architecture and its components}
+As mentioned in the previous chapter, the implementation of the optical architecture is based on a free-space architecture that is a way of implementing the see-through optical model. This, basically, means that the image from the display is projected on a semi-transparent surface, right in front of the eye(s).
+\\
+The optical system consists of the following components:
+\begin{enumerate}
+\item  The display that generates the rays of light
+\item  Lens(es) that alter the rays of light from the display
+\item  A mirror that changes the path of the light
+\item  The beam splitter that serves as the location where the final image is projected.
+\end{enumerate}
+The complete way the light takes until it reaches the eye is illustrated in the following Figure \ref{fig:optic-diagram}, viewed from the top:
 
-\subsection{Overall optical architecture and its components}%talk about fre space and combiner, not wavelength implementation, etc
-%diagram of how the light travels, OLED is init, eye is last
-\subsection{Reflection and Refraction}
-\subsection{Image formation and Lenses}
-%real and virtual images, how lenses affect them
-\subsection{Image parameters (focal dist, magnif)}
-%what is focal distance, magnification
-\subsection{View Distance and Angular magnification}
-\subsection{Combiner properties}
+\begin{figure}[H]
+    \centering
+  \includegraphics[width=1.0\textwidth]{figs/OpticalPath.drawio.png}    \caption{Complete path of light of the optical system}
+    \label{fig:optic-diagram}
+\end{figure}
+
+In order to understand why the components from Figure \ref{fig:optic-diagram} are needed and this design was chosen, some optical concepts will be further explained.
+
+\subsection{Reflection, Image formation and Lenses}
+\label{subsec:optics}
+One of the components of the system is the mirror. It has a predictable way of reflecting the light that reaches its surface. It reflects the rays of light that reach it in the opposite direction with the same angle, relative to the normal on the surface of the mirror.\vspace{5mm}  The aspect of the image, or any properties, for example its dimensions are not altered by the mirror.
+
+The second component of the optical path is the lens that sits between the OLED that emits light and the mirror that redirects the light. This component is crucial in how the image is perceived by the human eye and the properties of the final image displayed.\\
+Two concepts are crucial when talking about lenses: real images and virtual images that are formed as a result based on the type of lens used, the distance between the object and the lens and some properties of lenses, which will later be enumerated. For the time being, this property is the focal distance (f), which is the distance between the center of the lens and the convergence point. This point is the location where parallel light rays that pass through the lens meet in a single point.
+The following are some of the properties of formed images, summarized:
+\begin{enumerate}
+    \item Real Images - Those images are formed when an object is put at a distance greater than the focal distance (f), from a convex lens. The rays meet after they pass through the lens and form a real inverted image. Based on the relative distance to the focal distance, the image will either remain the same size, be magnified, or be diminished. Real images, as the name also suggests can be projected onto a surface.
+\vspace{3mm}  
+    \item Virtual Images - On the other hand, virtual images cannot be projected on a surface. Those images appear to be originating from the same side as the object. The formed image is not inverted, as is the case with real images. 
+    
+\end{enumerate}
+\vspace{3mm}
+There are two types of lenses that create those kinds of images: convex and concave lenses.\\
+Convex lenses can either create virtual of real images, based on where the object is positioned relative to the focal point. Objects that sit below the focal point are projected as virtual, magnified images. Objects that sit at exactly the focal point will redirect the rays of light parallel one to another and thus, the image is considered to be forming 'at infinity'. In both these cases, the rays either diverge or stay parallel. But, on the other side, if an object sits beyond the focal distance will create real, inverted images.\cite{lenses}\\
+Concave (divergent) lenses are able to create only one type of image: a virtual image. All rays of light that exit this type of lens will exit diverging. These behaviors and relations between the types of lenses and the position of the object are described in Figure \ref{fig:lens-diagram}:
+
+\begin{figure}[H]
+    \centering
+  \includegraphics[width=1.0\textwidth]{figs/LENSES.png}
+  \caption{Image formation based on the type of lens}
+    \label{fig:lens-diagram}
+\end{figure}
+
+
+\subsection{Image parameters (focal dist, magnif, view dist, ang magn)}
+As mentioned in subsection \ref{subsec:optics}, focal distance represents the distance between the center of the lens and the point of convergence of the parallel rays that pass through the lens.\\
+The main formula related to the focal distance is the following (also called thin lens formula): 
+\[
+\frac{1}{f} = \frac{1}{d_o} + \frac{1}{d_i}
+\]
+In the above formula, $f$ is the focal length, $d_o$ is the distance of the object from the lens, and $d_i$ is the distance of the formed image relative to the lens.\\
+\vspace{3mm}
+Another parameter that influences the design of the prototype is linear magnification, which is computed based on the image distance and object distance, parameters that are part of the thin lens formula, given above. This parameter describes how the resulting image after passing through the lens is relative, in size, to the original object.
+\[
+M = -\frac{d_i}{d_o} = \frac{h_i}{h_o}
+\]
+In this formula, $d_o$, $d_i$ are object and image distance and $h_o$, $h_i$ represent height of the object and height of the projected image.
+When the magnification is greater than 1, the image is magnified, if its less than 1, the image is diminished.\\
+As an object approaches the focal distance, while it is inside it, its magnification increases and the distance from the lens also increases. 
+\par\vspace{3mm}
+The next parameter that is considered when designing the optical model is the \textit{Angular Magnification}. This parameter reflects how big an image is seen by the human eye. It is formally described as the ration between the angle between the image and the eye when looking through an optical instrument and the angle when the object is looked at directly.\\
+The object is measured, without any optical devices, when it sits at approximately 25 centimeters (also called near-point), which is generally the place an object is of maximum dimensions without extra effort for the eye to adjust to the object.\\
+The formula for the angular magnification is the following:
+\begin{equation}
+Ma = \frac{0_{image}}{0_{object}}
+\end{equation}
+Based on the simplifications from \cite{angularmagnif2}, the above formula is reduced to:
+\begin{equation}
+  Ma = \left(\frac{250}{|d_i| + \ell}\right)\left(1 + \frac{|d_i|}{f}\right)
+\end{equation}
+Where $f$ is the focal distance, $d_i$ is the image distance, which can be computed based on the thin lens formula and $l$ is the distance between the eye and the final place where the image is projected.
+\par\vspace{3mm}
+When viewing an object through a lens, the image would appear usually bigger, depending on focal length of the lens used and the distance of the eye to the lens. Given this property, usually, a smaller focal distance means a greater magnification.\\
+Thus, in the optical model, the angular magnification will be directly affected by the magnification induced by the lens and the distance between the eye and the place where the final image is projected (the combiner).\cite{angularmagn}
+%focal distance directly influences angular magnification, smaller focal, %bigger angular, > text seen bigger, smaller angular(bigger focal) > smaller text  
+%will also include computations of the chosen optical distances, and how and why if smaller lens or bigger would result in worse projections.
+
+
+
+\subsection{Combiner properties and eye optics}
+
 %what it does, how it affects BRIGHTNESS, etc
-\subsection{Eye optics}
-%why the lens was even needed, how close to the image modifies magnif, and other about the eye
+%why the lens was even needed, how close to the image modifies magnif, and other about the eye, AND WHY THE LENS IS NEEDED IN ORDER TO SEE THE IMAGE,
+%how the lens make the image appear further.
 \subsection{Summary of optical parameters}
 
 \section {Hardware and communication(+vosk.. websockets, etc)}
