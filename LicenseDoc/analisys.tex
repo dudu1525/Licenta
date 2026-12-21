@@ -114,96 +114,92 @@ Thus, in the optical model, the angular magnification will be directly affected 
 
 
 \subsection{Combiner properties and eye optics}
+The last component of an optical architecture based on the free-space optical architecture is the combiner (also called a beam splitter). This component represents the space on which the image its formed and can be viewed by the human eye. This component has the purpose of combining the light rays that come from the outside world with the light rays that are created by the display.\\
+Based on the material out of which the combiner is constructed of, the amount of light from the outside differs. On top of that, the properties of the combiner affect the image quality from both the display and the real world. There is a compromise between the visibility of the outside world and the final brightness of the display perceived by the eye. In order to exemplify, a combiner that is of type 70/30 permits only 30\% of outside light to enter the eye, which means the outside will be seen more darkened, as looking through a tinted glass. Thus, a higher number of blocked light means the light from the display is brighter, but also the outside world is darker.\\
+Another important property of the beam splitter is the position relative to the eye. The distance between the eye and the beam splitter represents the $l$ in the formula (4.2). This directly influences how the image from the display is perceived. \par\vspace{3mm}
+The last part of the entire optical system is actually the eye. It influences a lot the final design of an AR system and its properties influence the components used in said system.\\
+The eyes are designed in such a way that objects that are really close to the them cannot be focused, being perceived as blurry. This is where the lens is very important.Generally, lenses change the distance to the objects in such a way so that they  can be focused on by the eyes. On top of that, they also influence how much strain is needed by the eye to actually focus the image. Generally, objects at a further distance cause less eye strain and over long periods of time do not tire the eyes.
 
-%what it does, how it affects BRIGHTNESS, etc
-%why the lens was even needed, how close to the image modifies magnif, and other about the eye, AND WHY THE LENS IS NEEDED IN ORDER TO SEE THE IMAGE,
-%how the lens make the image appear further.
 \subsection{Summary of optical parameters}
-
-\section {Hardware and communication(+vosk.. websockets, etc)}
-
-
-\section {Translation Model}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%TEMPLATE
-
-{\color{blue}Together with the next two chapters takes about 70\% of the whole paper.\\}
-
-The purpose of this chapter is to explain the operating principles of the implemented
-application.
-Here you write about your solution from a theory standpoint – i.e. you explain it and demonstrate its theoretical properties/value, e.g.:
-\begin{itemize}
-	\item used or proposed algorithms,
-    \item used protocols,
-    \item  abstract models,
-    \item  logic explanations/arguments concerning the chosen solution,
-    \item  logic and functional structure of the application, etc.
-\end{itemize}
-
-
-~\\\parbox[c]{\textwidth}{\color{red}\bfseries
-
-YOU SHOULD NOT write about the implementation.
-YOU SHOULD NOT describe technologies and other things which do not pertain to
-your project (no fillers, please!).
-}
-
-
-\section{A section title}\label{sec:context}
-
-\subsection{A Subsection title}
-
-Every table in the thesis should be numbered as Table \textit{x.y}, where \textit{x} is the chapter number where the table is included, and \textit{y} is the number of the table within that chapter. There should be one empty line after the paragraph preceding the table, and one empty line after the table. Example: in this row we have inserted a reference to Table~\ref{tab:nonlin}.
-
-\begin{table}[ht]
-    \caption{Results} % table caption
-    \label{tab:nonlin} % \label{table:nonlin} introduces the label used to refer the table in the textt; reference is achieved via \ref{table:nonlin}
-    \centering                          % centered table
-    \begin{tabular}{|c|c|c|c|}          % 4 centerered columns
-        \hline
-        Case & Method\#1 & Method\#2 & Method\#3 \\ [0.5ex]   % heading
-        \hline                              % single horizontal line
-        1 & 50 & 837 & 970 \\               % table body
-        2 & 47 & 877 & 230 \\
-        3 & 31 & 25 & 415 \\[1ex]           % [1ex] adds vertical space
-        \hline
-    \end{tabular}
-
-\end{table}
-
-Every figure used in the thesis should be referred  (e.g. Figure x.y shows the components of the system...) and numbered.
-
-Numbering is like this: Figure \textit{x.y} where \textit{x} is the chapter number and \textit{y} is the number of the figure within that chapter. E.g. , in this row we have inserted a reference to Figure~\ref{fig:imag}.
-
-\begin{figure}[ht]
+The optical theory heavily influences the final design of the prototype. Each component of the system changes how the final optical casing will be created. Decisions regarding the lens type that should be chosen and the combiner type, as well as their relative positions to the eye changes how the final image is perceived by the eyes and the overall quality of the information being displayed. In the optical part of the next chapter, all decisions regarding the final chosen components will be justified by information present in the current chapter.
+\section {Hardware and communication}
+\subsection[Overview]{\textbf{Overview}} %smaller components are better
+This section focuses on the hardware components used. Those have the scope of capturing audio from the environment and displaying the information, which then goes through the optical model.\\
+One requirement regarding the components that will be used in the prototype is that size of the component is crucial in the final design. \\
+Another important requirement is that the components chosen need to be energy-efficient. This way, the user can wear the glasses for a prolonged period of time, before needing to recharge them.
+\par\vspace{3mm}
+A high-level diagram of the main components of the system is present in Figure \ref{fig:hard-diagram2}.
+\begin{figure}[H]
     \centering
-    \includegraphics[]{figs/test.jpg}
-    \caption{Figure name}
-    \label{fig:imag}
+  \includegraphics[width=1.0\textwidth]{figs/HardDiagrm.png}
+  \caption{Hardware components of the prototype}
+    \label{fig:hard-diagram2}
 \end{figure}
+\par\vspace{3mm}
+The Micro-Controller orchestrates how information flows in the hardware system.
+It will be powered by a Li-Po Battery and then will redirect the current to the other attached components: the microphone and the display.\\
+The Micro-controller must be capable of connecting to a phone (either via Wi-Fi or Bluetooth) in order to send the bytes representing sound, so they are further processed and transformed into text. In order to satisfy the need of a compact component, a Micro-Controller from the ESP family will be used, given they have the capability of either/both Wi-Fi and Bluetooth. \cite{esp32family}
+%\subsection{why i chose phone connection vs only on board}
+\subsection[Display types]{\textbf{Display types}}
+The display is a crucial component in the final image quality displayed in the AR system. There are many display types on the market. Those function based on different technologies, which dictates how appropriate they are for an assisted-reality prototype.\\
+The main technologies present on the market are the following \cite{huang2020miniled}:\\
+\begin{enumerate}
+    \item \textbf{Liquid Crystal Display (LCD):}\\
+    LCD does not produce light on its own. It has a backlight that sits behind a screen. Pixels are small shutters that let light pass when they are 'open'. Given that the backlight is always on, the LCD is not the most power-efficient. Besides that, the black light does not go completely off, even when all pixels are 'black', there is still some light being emitted, which is not suitable in a projected environment(as in AR). The black pixels should be simply completely off and should not emit any quantity of light.
+    \par\vspace{3mm}
+     \item \textbf{Mini-LED (mLED):}\\
+     Behind the mini-LED, a similar technology as with LCD is used, but there is separation behind the screen, so certain areas of the image can be turned off. This improves the contrast and brightness compared to normal LCDs. Unfortunately, given that this display type also relies on a backlight behind the panel, the desired effect of completely turned off pixels is not present in this type of display. As in LCD, additional power is consumed given the always on displays.
+     \par\vspace{3mm}
+     \item \textbf{Organic Light-Emitting Diode (OLED):}
+     In an OLED display, each pixels has its own light associated with it. This makes the technology especially fitting for an AR system. With OLEDs, the pixels that are black are truly completely off. Due to this property of OLEDs, the contrast is also better than mLEDs or LCDs. On top of that, given that only needed pixels are lit, this kind of display is also efficient in terms of current consumed. One disadvantage that is present with this technology is that they do not have a high maximum brightness.
+    \par\vspace{3mm}
+     \item \textbf{Micro-LED}
+    Micro-LED is similar to OLED in the sense that each pixel can turn off individually, making it the second type of display that can achieve true black. The Micro-LED also offers better brightness and more contrast. The downside is the cost, being expensive and are not easy to be achieved.     
+\end{enumerate}
+\par\vspace{3mm}
+Overall, for an assisted-reality pair of glasses, the technologies that achieve true black are the most fitting. Without true black, the black pixels would be seen through the beam-splitter and would block parts of the real-world. Micro-OLEDs would be the most suitable given that they also offer high-contrast and high-brightness, when considering only image quality.
+In terms of cost-efficiency and image quality, the most suitable display would be an OLED.
+%why oled vs others, technology of oled
+\subsection[Communication protocols]{\textbf{Communication protocols}}
+\begin{enumerate}
+    \item I2C (Inter-Integrated Circuit)
+    \par\vspace{3mm}
+    I2C is a synchronous, wired, communication protocol. It was originally designed to connect a main component to other smaller peripherals. Thus, it has a master-slave architecture, where the master controls when messages are sent. It is widely used due to the fact that it uses two lines in order to send its data and up to 128 devices can be inter-connected.\\
+    Given that is a synchronized protocol, one line represents the clock that keeps the information being exchanged synchronized and the other wire is used to send the data.\\
+    Devices are connected to a common I2C bus. Each device gets assigned an unique 7-bit address. When information is being sent, the address of the device is firstly send, so the correct device receives the data. In the case of the AR glasses, it is especially fitting because of the small amount of wires that make for a more compact design. One disadvantage of I2C is that it is half-duplex, which means that data from a slave to the master and from master to slave cannot be sent at the same time. \cite{wiredcomm} \\
+    This protocol will be used for the wiring between the display and the micro-controller.
+\par\vspace{3mm}
+    \item I2S (Inter-Integrated Circuit Sound)
+    \par\vspace{3mm}
+    I2S is a wired communication protocol that is used to transfer sound signals between devices. Despite its similar name to I2C, it is not related to it.\\
+    I2S is a synchronous protocol that uses the master-slave configuration and that is optimized to send continuous audio data. This protocol requires only three wires to function: the SCK, which acts as the clock of the system, that is generated by the master of the system. The second wire is the WS (Word Select) wire that signals if the current audio data is meant to reach the left or right channel, thus allowing stereo audio travel through the same wire. The last wire present is the SD (Serial Data) wire which carries the audio data. Given that this protocol is exclusively used to send the audio information, it offers a higher-quality sound.\cite{i2s}\\
+    As the name suggests, this protocol will be used when connecting the micro-controller and the microphone of the system.
+    \par\vspace{3mm}
+    \item WebSockets
+    \par\vspace{3mm}
+WebSockets are network communication protocol that sits above TCP. It is a real-time communication protocol that enables full-duplex communication between the devices connected.Full-Duplex in this case means both devices at the ends of the communication can send messages at the same time.\\
+In regular HTTP communication, the client needs to send a request every time it wants an update and wait for a response from the server, which adds a lot of latency. With WebSockets, the connection starts with a single HTTP call that establishes the connection between the devices. If that handshake is successful, the two devices can talk in real time, with low-latency. Special frames are sent, either when deciding to establish the real-time connection or when trying to close the connection.\cite{wirelesscomm}\\
+In the prototyped AR glasses, this form of communication is used between the micro-controller and the phone it is connected to.
+    
+\end{enumerate}
+    \par\vspace{3mm}
+    All the mentioned types of communication have a set role in the overall hardware architecture and influence the quality of the information that is received by the wearer.
+%could do a section wifi vs bluetooth or ble
+
+\section {Translation Pipeline}
+
+\subsection[Overview]{\textbf{Overview}}
+%a general translation pipeline, so not mine, but overall how it functions
+%from morph analyss> disambig > transfer > generation
+
+
+
+
+
+
+
+
+
+
+
 
