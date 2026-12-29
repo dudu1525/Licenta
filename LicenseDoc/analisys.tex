@@ -187,8 +187,106 @@ In the prototyped AR glasses, this form of communication is used between the mic
 %could do a section wifi vs bluetooth or ble
 
 \section {Translation Pipeline}
+Out of the presented translation systems, the design applies theory from rule-based and statistical translator systems. This theory, that represents the basis of the translator. was mainly inspired by the book "Speech and Language Processing, 2nd edition" \cite{jurafskyspeech}. \\
+Several theoretical concepts are essential to be written for a better understanding of the principles behind the translator. The pipeline resembles other rule-based translators, such as Apertium and has similar concepts. \cite{khanna2021apertium}
+\subsection[Overview]{\textbf{Overview and General Structure}}
+In order to understand how the entire process of translation works, we must divide the process of translation into two parts: translating the words themselves, so the ‘structure’ of the words, which, in short,is called morphological transfer and translation of the relative position of the words in a sentence, referring to structural translation. These are the two parts one must be concerned with when trying to develop a translating machine.
+    \par\vspace{3mm}
+The high-level pipeline of a transfer-based, that is, a translator that modifies both the words and their position in the sentence is presented in figure \ref{fig:high-level-diagram}.
+\begin{figure}[H]
+    \centering
+  \includegraphics[width=1.0\textwidth]{figs/SoftHighLevel.drawio.png}
+  \caption{High-Level Translator Pipeline}
+    \label{fig:high-level-diagram}
+\end{figure}
 
-\subsection[Overview]{\textbf{Overview}}
+Given this separation of concerns, the process of translation can be divided into the next steps:
+
+
+\begin{enumerate}
+    \item \textbf{Morphological Analysis} – Taking each word and separating it into a combination of the base of a word (lemma) and associated ‘tags’.
+    \item \textbf{Part of Speech Tagging} – In case of ambiguities, an algorithm is used to determine the most fitting part of speech that should be used.
+    \item \textbf{Structural Transfer} – Modifying the structure of the sentence so it makes sense in the target language. This step will be divided into two parts: shallow structural(syntactic) transfer and deep syntactic transfer which uses parse trees to translate from one language to the other.
+    \item \textbf{Lexical Transfer} – This step involves translating the words from the source language to the target language, taking into consideration the tags associated with each word of the sentence.
+    \item \textbf{Morphological Generation} – After modifying the structure of the sentence, the words in the target language are changed into usable forms to be inserted into the final sentence.
+\end{enumerate}
+
+\subsection{Morphological Analysis and Finite-State Transducers}
+This step of the translation process involves modifying the sentence words to their base form (lemma) and associated tags that give information about the initial form of the word. (dividing the word into morphemes).\\
+For this step, there are several requirements. One of the first requirements is a lexicon for the source language and one for the target language.\\
+ In the context of rule based translation, a lexicon is a data structure that contains lemmas of words of the language as well as additional information about the words, such as gender, part of speech, etc.
+     \par\vspace{3mm}
+Morphological features can be modeled using finite state transducers (FSTs). A transducer maps between two representations. A FST is a finite state automaton that generates pairs of strings: it associates those strings one with another. (One can visualize a FST as a machine that gets input a string and generates as output another one.\\
+There are multiple components that are part of a finite state transducer, from which, the main ones are: the finite set of states, the alphabet used to model the transitions between the states, start and final states, epsilon states, etc. Those are described in the following image: 
+\begin{figure}[H]
+    \centering
+  \includegraphics[width=1.0\textwidth]{figs/FSTsymbols.png}
+  \caption{FST Symbols from Speech and Language Processing, Chapter 3, page 58 \cite{jur}}
+    \label{fig:fstsymbs}
+\end{figure}
+     \par\vspace{3mm}
+Thus, in the field of translation, FST will be used to map between the surface and lexical forms of a word. The surface form is a word as it would be used in a sentence (eg: ‘cats’), while the lexical form is the word divided into lemma and tags (cat+<pl>).\\
+	One advantage of finite state transducers is that they can be combined, via composition, so more FST’s can create a single one, through which words are modified or analyzed. On top of that, the process of a FST is reversible, so one should be able to go from lexical to surface form and in reverse easily. 
+        \par\vspace{3mm}
+In order to create a reliable way of analyzing and generating the words, the most important thing is how the FST is designed. It should have appropiate states and transitions for managing certain rules from the language (for example, how most words in plural gain the ‘s’ prefix or ‘es’ for other words). All the letters from the alphabet will be considered finishing states as a word can end in any word. On top of that, special tags (<pl>, <3sg>) will be mapped as finishing states, those being at the end of the words, representing prefixes that will be mapped to certain letters, based on the context. The context is the part of the rules that is used to create the lexical form reliably and based on this context, the tags (<sg>) appear, given the absolute and relative position of the letters in a word.\\
+For example, a rule regarding plural words in English is that for words that end in ‘x’, the suffix ‘es’ is added, instead of just ‘s’. Thus, for this specific example, the context for this word is the letter ‘x’, present at the end of the word. In order to not mistake when needing to transition from a normal state to another state, or from a letter part of a context to a required tag, a specific algorithm that constructs the transitions of the FST is used. 
+  \par\vspace{3mm}
+  The algorithm used to map the transitions between the states is an algorithm designed by \textit{Aho–Corasick}.\\
+  The algorithm was originally made to quickly search for string patterns in a text. The way the algorithm works is relatively simple. Each final node in the automaton created for the algorithm represents a pattern (in the case of FST’s, prefixes or suffixes) and there are intermediary nodes for each pattern. Besides the normal path to terminal nodes, there are also back edges(failure transitions) that backtrack to the longest previously matching suffix (that it is itself a prefix in the context of an FST, so it represents the prefix for a context ), by removing the first character sequentially. So instead of resetting all the way to the start, the algorithm naturally backtracks to the most appropriate state from a given state, thus efficiently finding contexts for the rules required by the FST rules.
+  \par\vspace{3mm}
+  The algorithm, pseudocode, inspired by Colin James\cite{aho}:
+  \begin{verbatim}
+  def AhoCorasick(root)//start node input
+  {
+    initialize Q //queue
+    //initialize back-links between root and other symbols
+    //suffix = backwards link
+    root->suffix = root;//self-refferencing link
+    for edge of root:
+        edge->suffix = root
+        for grandedge of edge.edges:
+            enqueue(grandedge, Q)
+    While Q not_empty()
+        take Node (N, char) from Queue
+        //all outgoing links from node's parent
+        candidate = N.parent.suffix
+        //backtrack on links until a node with a corresponding letter
+        //is found or the root
+        
+         //while nodes dont have links with the character char,
+         //keep going along the backedges
+            while candidate has no edge labeled char and candidate!=root
+                candidate = candidate.suffix
+        //link next nodes's suffix to target
+        if candidate has edge labeled char
+        //corresponding (next node)edge with the char searched
+            N.suffix = candiadte.edges[char]
+            else
+            N.suffix = root
+        for next_edge in node.edges:
+            enqueue(next_edge, Q)
+  }
+ 
+\end{verbatim}
+     
+
+\subsection{Part of Speech Tagging}
+
+\subsubsection{Bayes Theorem}
+
+\subsubsection{Markov Model}
+
+\subsubsection{Viterbi Algorithm}
+
+\subsection{Deep Lexical and Structural Transfer}
+
+\subsubsection{Earley Parser}
+
+\subsection{Shallow Structural Transfer}
+
+\subsection{Morphological Generation}
+
+
 %a general translation pipeline, so not mine, but overall how it functions
 %from morph analyss> disambig > transfer > generation
 
