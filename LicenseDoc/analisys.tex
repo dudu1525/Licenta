@@ -234,8 +234,14 @@ For example, a rule regarding plural words in English is that for words that end
   The algorithm used to map the transitions between the states is an algorithm designed by \textit{Aho–Corasick}.\\
   The algorithm was originally made to quickly search for string patterns in a text. The way the algorithm works is relatively simple. Each final node in the automaton created for the algorithm represents a pattern (in the case of FST’s, prefixes or suffixes) and there are intermediary nodes for each pattern. Besides the normal path to terminal nodes, there are also back edges(failure transitions) that backtrack to the longest previously matching suffix (that it is itself a prefix in the context of an FST, so it represents the prefix for a context ), by removing the first character sequentially. So instead of resetting all the way to the start, the algorithm naturally backtracks to the most appropriate state from a given state, thus efficiently finding contexts for the rules required by the FST rules.
   \par\vspace{3mm}
+  
   The algorithm, pseudocode, inspired by Colin James\cite{aho}:
+
+  \begin{algorithm}[htbp]
+\caption{The Aho-Corasick algorithm }
+\label{alg:aho}
   \begin{verbatim}
+  
   def AhoCorasick(root)//start node input
   {
     initialize Q //queue
@@ -268,27 +274,196 @@ For example, a rule regarding plural words in English is that for words that end
   }
  
 \end{verbatim}
+\end{algorithm}
      
+\subsection{Part of Speech Tagging }
+ \label{subsection:postagging}
+Part of Speech (POS) Tagging refers to the process of identifying the part of speech for each word in a sentence. There are many situations in which identifying the part of speech of a word is difficult and is dictated by context, thus tagging is necessary. On top of that, in a fixed-pipeline, with no recursion, at this step at least, finding the most fitting part of speech is crucial in order to achieve a good quality translation.\\
+Tagging can be done in two main ways: rule based tagging and stochastic tagging. Rule based tagging involves a lot of manual work and hard-coded rules for disambiguation  of the difficult to classify words. 
+  \par\vspace{3mm}
+On the other hand, stochastic tagging is based on probabilities and one of the first steps in applying this type of tagging is loading a corpus with sentences and training a ‘model’ into finding the tag that is most probable for a word, given the contexts in which that word if found in the training set.\\
+The basis of the probabilistic model under stochastic tagging is the Bayesian inference, or classification. Thus, part of speech tagging is treated as a classification task for each word in the given context. In other words, we are searching, in the sequence of words, each possibly being any part of speech, the most likely sequence of parts of speech to appear for the sequence of words.
+ \par\vspace{3mm}
+In order to compute the most likely sequence of part-of-speech tags ${t}_1^n$ for a given sequence of words $w_1^n$, we want to maximize the following equation:
+\begin{equation}
+{t}_1^n = \arg\max_{t_1^n} P(t_1^n \mid w_1^n)
+\label{eq:pos_objective}
+\end{equation}
 
-\subsection{Part of Speech Tagging}
+Computing $P(t_1^n \mid w_1^n)$ directly is a highly difficult task, so Bayes Theorem is used:
+\begin{equation}
+P(x \mid y) = \frac{P(y \mid x)\,P(x)}{P(y)},
+\end{equation}
+This transforms the initial equation in the following form:
+\begin{equation}
+{t}_1^n = \arg\max_{t_1^n} \frac{P(w_1^n \mid t_1^n)\,P(t_1^n)}{P(w_1^n)}
+\end{equation}
 
-\subsubsection{Bayes Theorem}
+The denominator from equation (4.5) is dropped given that for any possible sequence of tags, the words themselves remain the same. The equation is further simplified to:
+\begin{equation}
+\hat{t}_1^n = \arg\max_{t_1^n} P(w_1^n \mid t_1^n)\,P(t_1^n)
+\end{equation}
 
-\subsubsection{Markov Model}
+Despite the simplification, the equation is hard to be computed, so two other simplifications are assumed:
+\begin{enumerate}
+    \item The first assumption is that the probability of a word appearing depends only on its own tag, not on other tags or words, thus the following product is equivalent to the left-hand side:
+    \begin{equation}
+    P(w_1^n \mid t_1^n) \approx \prod_{i=1}^{n} P(w_i \mid t_i)
+    \end{equation}
+    \item The second assumption is that the probability of a tag only depends on the tag right before it, not any others:
+    \begin{equation}
+    P(t_1^n) \approx \prod_{i=1}^{n} P(t_i \mid t_{i-1})
+    \end{equation}
+\end{enumerate}
+
+With the two assumed simplifications, the initial equation is simplified to the following form:
+\begin{equation}
+{t}_1^n = \arg\max_{t_1^n} \prod_{i=1}^{n} P(w_i \mid t_i)\,P(t_i \mid t_{i-1})
+\end{equation}
+
+Both probabilities can be computed based on a training corpus, following the next equations:
+\begin{equation}
+P(t_i \mid t_{i-1}) = \frac{C(t_{i-1}, t_i)}{C(t_{i-1})}, \qquad
+P(w_i \mid t_i) = \frac{C(t_i, w_i)}{C(t_i)}
+\end{equation}
+where $C(t_{i-1}, t_i)$ is the number of times tag $t_i$ appears after tag $t_{i-1}$, $C(t_i, w_i)$ is the number of times word $w_i$ occurs with tag $t_i$, and $C(t_{i-1})$ and $C(t_i)$ denote the total counts of those respective tags in the corpus.
+
+\subsubsection{Markov Model} %could add a photo here
+The problem of choosing the best combination of tags is further narrowed down to the formal representation of a Hidden Markov Model (HMM), an extension of a Markov Chain.
+A Markov Chain behaves like a system that moves from a state to another, where the next step only depends on current position, not on other states and has probabilities associated with its transition arcs.\\
+A Hidden Markov Model behaves like a  finite state automaton, the main difference being that each arc in between states of the automaton has an associated probability, thus each edge has a weight to it of how likely it is to be taken. From a single node, the sum of the probabilities is always 1. In a normal Markov chain, the input sequence determines which states the automaton goes through,whilst in a HMM, the states are not directly observable, only observations about them, emitted by the hidden states while going through them. In the translation context, applied to part of speech tagging, the possible states are the ‘unknown’ parts of speech that form a sentence.
+  \par\vspace{3mm}
+On top of the hidden states, there is also the transition probability matrix that represents the probability of switching between the states. An emission probability matrix is also present, which has probabilities representing the likelihood of a word being generated in a hidden state (or the probability of a word being a certain part of speech).
+Once the two matrices are computed based on a corpus, finding the tags that represent a sentence (the best sequence of hidden states for the given sentence) is called decoding.
+  \par\vspace{3mm}
+One of the most common decoding algorithms is the \textbf{Viterbi Algorithm}.
+The algorithm has as input a HMM and a set of observed words (words that need identification) and returns the most probable tag sequence for that set of words inputted.
+The HMM consists of two tables with probabilities: one with the hidden probabilities between the states $P(t_i \mid t_{i-1})$  and the  other with the observed probabilities, eg the association between words and tags probability: $P(w_i \mid t_i)$.
 
 \subsubsection{Viterbi Algorithm}
+The pseudo-code of the algorithm, based on the Speech and Language Processing book \cite{jurafskyspeech} is presented further:
+
+\begin{algorithm}[htbp]
+\caption{The Viterbi algorithm}
+\label{alg:viterbi}
+\begin{tabbing}
+\hspace{1.5em}\=\hspace{1.5em}\=\hspace{1.5em}\=\kill
+function Viterbi(words$[1..n]$, tags$[1..N]$, $P_{\text{trans}}$, $P_{\text{emit}}$) returns best\_tags \\
+\> create matrices score$[N, n]$ and backpointer$[N, n]$ \\
+\> for each tag $t$ in tags do // initialization \\
+\>\> score$[t, 1] \leftarrow P_{\text{trans}}(t \mid \text{<s>}) \cdot P_{\text{emit}}(\text{words}[1] \mid t)$ \\
+\>\> backpointer$[t, 1] \leftarrow$ NULL \\
+\> for each word index $i$ from $2$ to $n$ do // recursive step \\
+\>\> for each current tag $t$ in tags do \\
+\>\>\> score$[t, i] \leftarrow \max_{p \in \text{tags}} (\text{score}[p, i-1] \cdot P_{\text{trans}}(t \mid p) \cdot P_{\text{emit}}(\text{words}[i] \mid t))$ \\
+\>\>\> backpointer$[t, i] \leftarrow \arg\max_{p \in \text{tags}} (\text{score}[p, i-1] \cdot P_{\text{trans}}(t \mid p) \cdot P_{\text{emit}}(\text{words}[i] \mid t))$ \\
+\> last\_tag $\leftarrow \arg\max_{t \in \text{tags}}$ score$[t, n]$ // termination \\
+\> return the sequence obtained by following backpointer backwards from last\_tag
+\end{tabbing}
+\end{algorithm}
+  \par\vspace{3mm}
+The idea behind the algorithm is that at a certain state, the best path until that state must be from the previous state's best path. The first world does not depend on previous parts of speech, so it is directly computed based on the probability of the tag being itself there. From the second word, the recursive step consists in computing the score based on the previous scores from the previous word and the biggest number is the one being saved. The back-pointer, which later is used as a reconstruction of the path saves that part of speech. In the final step, the tag with the best score is chosen and the path can be reconstructed.
 
 \subsection{Deep Lexical and Structural Transfer}
+The next step after POS Tagging represents lexical and structural transfer. Lexical transfer means translating the words themselves from the source language to the target language. Structural transfer means changing the structure of the phrase, from the source to the target language. Structural transfer can be of two types: shallow transfer(chunking) and deep structural transfer. Deep structural transfer can be achieved by firstly representing the input sentence in a structure that can be later easily rearranged.
+\par\vspace{3mm}
+In order to model sentence structure (in any language), one of the most common mathematical systems is the use of Context-Free Grammar. One advantage of CFGs is that it uses a set of rules based on which the words of a language are grouped and ordered.\\
+In a Context-Free Grammar system, there are symbols used. Those symbols can be either terminal or non-terminal. Terminal words are those that have corresponding words in the targeted language (those words are part of the lexicon used in the translation process). Moreover, non-terminal symbols represent a generalization, or group of other (terminal/non-terminal) symbols.
+\par\vspace{3mm}
+The general representation in a CFG system is the following:
+\[
+    A \rightarrow \alpha \mid \beta
+\]
+The symbols in the left side of the arrow are always non-terminals, whilst the right side consists of either terminal or non-terminal symbols.  With CFG, one can either generate or give structure to sentences. In the given context, the purpose of the CFG system will be to define the structure of the sentences. After parsing, the sentence will be represented under the form of a parse tree.
 
+All sentences start with the start symbol \textit{S}.\\
+Other symbols can be the following: \textit{NP} (Noun Phrase), \textit{VP} (Verb Phrase), and \textit{PP} (Prepositional Phrase). Example rules with those can be the following:
+\begin{itemize}
+    \item $S \rightarrow NP \ VP$
+    \item  $S \rightarrow VP$
+\end{itemize}
+
+Each phrase can be further represented in a recursive way, for example:
+\begin{itemize}
+    \item $NP \rightarrow (Det) \ (Card) \ (Ord) \ (Quant) \ Nominal$
+    \item $Nominal \rightarrow Nominal \ PP \mid NP \ Nominal $
+    \item $VP \rightarrow Verb \mid Verb \ NP \mid Verb \ NP \ PP \mid Verb \ PP$
+\end{itemize}
+\par\vspace{3mm}
+%examples of trees?
+The right-hand side heavily relies on the part of speech that is being represented and can vary a lot. As can be seen from the above examples, the OR operator appears, this meaning multiple rules written in a more compact way. The exact rules used in the translation pipeline will be explained in the Implementation section of this thesis.
+\par\vspace{3mm}
+Besides offering the structure of a sentence, parse trees are also an intermediary step in semantic analysis of that sentence(which means the meaning of words in a structure, beyond the structure and words themselves). In order to parse a sentence and obtain a parse tree, there are two main ways of achieving the desired result: in a bottom-up manner or in a top-down manner.\\
+\begin{enumerate}
+    \item A \textbf{top-down parser} tries to construct the tree starting from the starting symbol ‘S’ down until leaves are reached. Thus, it looks at all trees that can be constructed given the rules in our syntactic system. The trees are constructed by substituting the right part of each rule.
+    \item \textbf{Bottom-up parsing} is the ‘inverse’ operation, where the parser starts with the words from the input and tries to construct the rules, up until ‘S’ is reached. A word could be considered multiple parts of speech and that’s where bifurcation of the trees can happen.
+
+\end{enumerate}
+When it comes to comparing the two approaches, each has it advantages and disadvantages. The top-down approach has the advantage that it does not generate trees that cannot end up in an ‘S’, since it starts with S, whilst the bottom up approach can reach those and abandons them. Contrary, the top-down approach can spend a lot of time with trees that do not fit the input sentence structure.\\
+A problem that appears even in structural analysis is ambiguity. A sentence can have multiple ways of being represented. This problem, unfortunately, cannot be simply resolved with more rules added, but rather with statistical approaches. Even in parsing, one improvement for better accuracy and efficiency of the process involves dynamic programming. There are three widely used algorithms used in the parsing problem: CKY Algorithm, Earley algorithm and Chart Parsing.
+Out of all these algorithms, the chosen one to be implemented will be the Earley algorithm, using a top-down approach. \\
+Unlike the CKY algorithm, that needs the input rules to be in Chomsky Normal Form (CNF),an Earley parser can directly parse sentences using any type of rules, left or right recursive. Therefore, this makes the rules be more readable by humans and does not involve any way of modifying the rules.
 \subsubsection{Earley Parser}
+\par\vspace{3mm}
+The Earley algorithm constructs linearly a table, without backtracking, where the index in the table represents the position between the words of the sentence. For example, index 0 means before the first word, index 1 means after the first word and before the second and so on. Each entry in the chart contains unique states that represent partially parsed trees that were discovered up until that position in the sentence. A state contains the following information: one of the rules, the dot's position up until that point in the parse.\\
+In the algorithm, there are three operations that take place, depending on the symbol that follows the dot:
+\begin{enumerate}
+\par\vspace{3mm}
+    \item Prediction Phase - This function is applied when the symbol after the DOT is a non-terminal symbol. This function adds states to the current char entry, as long as they are unique, for each rule that has on the left-hand side that non-terminal symbol.
+    \par\vspace{3mm}
+    \item Scanner Phase - This phase is applied when the symbol after the DOT is a part of speech, or rather, could be considered a somewhat terminal symbol. If the word being currently scanned can be that part of speech, the state is considered completed and a new chart column is created, a new word being then considered from the input. This is the only operation that advances the index in the chart.
+    \par\vspace{3mm}
+    \item  Completer Phase - This phase is applied when the DOT reaches the end for a rule, meaning it cannot further go recursively with other rules. It then goes back up the states that lead to the finishing state and creates new states where the DOT advances past the currently found word.
+\end{enumerate}
+\par\vspace{3mm}
+One modification is done to the original Earley parser algorithm. Given that the original algorithm was used to validate sentences's structure, there is one modification to the Completer phase. When a new state is created, after a state is considered complete, a pointer to that state is created, to link them. This way, following the pointers backward, the root state (S) can be reached.
+
+\begin{algorithm}[H]
+\caption{The Earley parsing algorithm}
+\label{alg:earley}
+\small
+\begin{tabbing}
+\hspace{1em}\=\hspace{1em}\=\hspace{1em}\=\hspace{1em}\=\kill
+function EarleyParse(words, grammar) returns chart \\
+\> Enqueue(($\gamma \rightarrow \bullet S$, $[0, 0]$), chart$[0]$) \\
+\> for $i$ from $0$ to length(words) do \\
+\>\> for each state in chart$[i]$ do \\
+\>\>\> if Incomplete(state) and NextCategory(state) is not a POS tag then \\
+\>\>\>\> Predictor(state) \\
+\>\>\> else if Incomplete(state) and NextCategory(state) is a POS tag then \\
+\>\>\>\> Scanner(state) \\
+\>\>\> else \\
+\>\>\>\> Completer(state) \\
+\> return chart \\[4pt]
+procedure Predictor(($A \rightarrow \alpha \bullet B \beta$, $[i, j]$)) \\
+\> for each rule ($B \rightarrow \gamma$) in grammar matching $B$ do \\
+\>\> Enqueue(($B \rightarrow \bullet \gamma$, $[j, j]$), chart$[j]$) \\[4pt]
+procedure Scanner(($A \rightarrow \alpha \bullet B \beta$, $[i, j]$)) \\
+\> if $B$ is a valid POS tag for words$[j]$ then \\
+\>\> Enqueue(($B \rightarrow \text{words}[j] \bullet$, $[j, j+1]$), chart$[j+1]$) \\[4pt]
+procedure Completer(($B \rightarrow \gamma \bullet$, $[j, k]$)) \\
+\> for each state ($A \rightarrow \alpha \bullet B \beta$, $[i, j]$) in chart$[j]$ do \\
+\>\> Enqueue(($A \rightarrow \alpha B \bullet \beta$, $[i, k]$), chart$[k]$) \\[4pt]
+procedure Enqueue(state, chart\_entry) \\
+\> if state is not already in chart\_entry then \\
+\>\> Push(state, chart\_entry)
+\end{tabbing}
+\end{algorithm}
+\par\vspace{3mm}
+After the Earley algorithm parses the input sentence, the output is the parse tree.\\
+This tree can now be recursively iterated in order to apply different transformation rules to its nodes and transform directly the tree. The transformation rules aim to obtain a structurally different tree that, after being flattened will match the structure of a sentence in the target language.\\
+After a desired structure is obtained, the nodes themselves get transformed. Each node's word gets translated from the source language to the target language, following the parallel lexicons. In this state, usually, the words still have tags associated with them, so that they can later be used to transform the words to their final form, recognizable in the target language.
 
 \subsection{Shallow Structural Transfer}
-
+As the name suggests, shallow structural transfer (also called chunking) is another way, but less accurate, to obtain structural transfer between languages. Despite being less accurate, for some cases it is more efficient to apply a simpler shallow transfer in order to satisfy the need to structurally translate a simple sentence.\\
+A shallow structural translator is less accurate as it cannot capture recursive rules that are often found in the structure of a language, as with a parsed sentence with a deep structural transfer approach. The main way chunking works is by combining a group of words into chunks or phrases, such as a noun phrase or verb phrase. Despite the grouping, some words can be unitary, that is to not be part of any grouping. The process often relies on a linear approach, iterating the words of the sentence from left to right and applying some rules.\\
+In order to try to overcome the limit of a chunker regarding recursive structures present in a language, multiple of them can be used on the sentence. The output of a chunker is fed into the input of another one and so on, in order to find nested, recursive rules.\\
+As shallow transfer is less robust, it will mainly be used as a fallback mechanism. It will be put in action when deep structural parsing fails.
 \subsection{Morphological Generation}
+Morphological Generation represents the last step in the translation process. It is the reverse operation to morphological analysis. The scope of a generator is to transform a representation of the base form with tags of a word into its surface form (the form which is used by humans when speaking).\\
+Morphological Generation can be solved with finite-state transducers, as with morphological analysis, but the inverse operation being applied to the words.\\
+Even though FSTs can be used, for morphologically rich languages, this process can be rather time-consuming, when it comes to managing the rules for the FST. Another approach that can be applied, similar to using transducers is with pattern-matching. Irregularities can be found in the lemmas of the words and special look-up tables can be used to obtain their final form. Regular words can use an approach similar to FSTs, where suffixes and prefixes are added to the word based on their respective tags.
 
-
-%a general translation pipeline, so not mine, but overall how it functions
-%from morph analyss> disambig > transfer > generation
 
 
 
